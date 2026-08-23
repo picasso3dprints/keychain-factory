@@ -10,7 +10,7 @@
 // And ES module imports of three.js passed in.
 // ============================================================
 
-import { googleFontsCssUrl, EMOJI_FONT_DESCRIPTOR, LOGO_ICON_KEY } from "./fonts.js";
+import { googleFontsCssUrl, EMOJI_FONT_DESCRIPTOR } from "./fonts.js";
 
 const CLIPPER_SCALE = 2000; // mm -> integer clipper units (0.5 micron resolution)
 const CURVE_STEPS = 20; // bezier flattening resolution (higher = smoother letterforms)
@@ -189,6 +189,33 @@ function circlePolygon(cx, cy, r, segments = 96) {
   return pts;
 }
 
+// Filters a set of mm-space contours down to just their OUTER boundary
+// points, dropping interior holes (a letter's counters — the enclosed
+// gap inside "A", "O", "e", "B", etc.). Outer contours and hole contours
+// always wind in opposite directions, so this uses each contour's signed
+// area to classify them: whichever winding direction the single largest
+// contour has is treated as "outer" (holes are never larger than the
+// shape they're cut from), and only same-signed contours are kept —
+// this correctly keeps multi-part glyphs like "i" or "%" (several
+// separate outer pieces, all winding the same way) while dropping true
+// holes. Used for keyring-preset anchor placement, so a computed "auto"
+// or edge/corner position never lands on a point inside a letter's hole
+// instead of its true silhouette.
+function outerBoundaryPoints(mmContours) {
+  if (!mmContours.length) return [];
+  const areas = mmContours.map(signedArea);
+  let refIdx = 0;
+  for (let i = 1; i < areas.length; i++) {
+    if (Math.abs(areas[i]) > Math.abs(areas[refIdx])) refIdx = i;
+  }
+  const refSign = Math.sign(areas[refIdx]) || 1;
+  const pts = [];
+  for (let i = 0; i < mmContours.length; i++) {
+    if (areas[i] === 0 || Math.sign(areas[i]) === refSign) pts.push(...mmContours[i]);
+  }
+  return pts;
+}
+
 // ---------------- Text layout (mirrors text_shape_2d / multiline setup) ----------------
 // Builds one "paint unit" per character (skipping whitespace, which has
 // no glyph) instead of a single fused block, so each letter can later be
@@ -299,60 +326,9 @@ function stripVariationSelectors(str) {
   return str.replace(/[\uFE0E\uFE0F]/g, "");
 }
 
-// A simplified vector version of the Keychain Factory logo (keyring +
-// connector + a rounded diamond tag, no text) — built as plain
-// geometry rather than traced from the logo image, so it stays a
-// clean, print-friendly single silhouette like every other icon here.
-// Unit-scale artwork, then rescaled to targetHeightMm exactly like the
-// emoji path below.
-function buildLogoIconContours(targetHeightMm) {
-  const ringOuterR = 0.3, ringInnerR = 0.17, ringCenterY = 0.52;
-  const ringOuter = toClipperPath(circlePolygon(0, ringCenterY, ringOuterR, 64));
-  const ringInner = toClipperPath(circlePolygon(0, ringCenterY, ringInnerR, 64));
-
-  const linkW = 0.08;
-  const linkTop = ringCenterY - ringOuterR + 0.03;
-  const linkBottom = 0.16;
-  const link = toClipperPath([
-    [-linkW / 2, linkTop], [linkW / 2, linkTop],
-    [linkW / 2, linkBottom], [-linkW / 2, linkBottom],
-  ]);
-
-  const tagR = 0.46, tagCenterY = -0.12, chamfer = 0.12;
-  const tag = toClipperPath([
-    [0, tagCenterY + tagR],
-    [chamfer, tagCenterY + tagR - chamfer],
-    [tagR, tagCenterY],
-    [chamfer, tagCenterY - tagR + chamfer],
-    [0, tagCenterY - tagR],
-    [-chamfer, tagCenterY - tagR + chamfer],
-    [-tagR, tagCenterY],
-    [-chamfer, tagCenterY + tagR - chamfer],
-  ]);
-
-  const unionedSolid = clipperUnion([ringOuter, link, tag]);
-  const withHole = clipperDifference(unionedSolid, [ringInner]);
-  const bboxLocal = bboxFromClipperContours(withHole, null);
-  if (!bboxLocal) return { paths: [], width: 0 };
-
-  const glyphH = Math.max(bboxLocal.maxY - bboxLocal.minY, 0.001);
-  const scale = targetHeightMm / glyphH;
-  const cx = (bboxLocal.minX + bboxLocal.maxX) / 2;
-  const cy = (bboxLocal.minY + bboxLocal.maxY) / 2;
-
-  const scaledMm = withHole.map(fromClipperPath).map((poly) =>
-    poly.map(([x, y]) => [(x - cx) * scale, (y - cy) * scale])
-  );
-  const paths = scaledMm.map(toClipperPath);
-  const width = (bboxLocal.maxX - bboxLocal.minX) * scale;
-  return { paths, width };
-}
-
 // Returns clipper paths for one icon glyph, scaled to targetHeightMm tall
 // and centered on (0,0) — the caller positions it from there.
 async function buildIconContours(iconChar, targetHeightMm) {
-  if (iconChar === LOGO_ICON_KEY) return buildLogoIconContours(targetHeightMm);
-
   const clean = stripVariationSelectors(iconChar);
   if (!clean) return { paths: [], width: 0 };
 
@@ -597,24 +573,32 @@ export async function buildKeychainModel(THREE, p) {
       if (d > maxDot) maxDot = d;
       if (d < minDot) minDot = d;
     }
-    // search band scales with the shape's own extent in this direction,
-    // so it works sensibly on both a single short letter and a long name
     const span = Math.max(maxDot - minDot, 1);
-    const tolerance = Math.max(span * 0.35, 1.5);
 
-    let best = null, bestPerpDist = Infinity;
+    // Scores every point on a blend of "how close to the true edge" vs
+    // "how close to the design's natural center line" — but critically,
+    // only uses that search to pick the PERPENDICULAR (centering)
+    // coordinate. The along-the-edge coordinate always comes from
+    // `maxDot`, the guaranteed true extreme, never from whichever point
+    // happened to win the centering search. Mixing those together was a
+    // real bug: a well-centered point (e.g. on a letter's stem) isn't
+    // always the single most-extreme point (a serif or corner can jut
+    // out slightly further), so offsetting from that point's own
+    // position — instead of the true edge — could undershoot and land
+    // the ring on top of the letter instead of beside it.
+    let bestPerpVal = perpCenter, bestScore = Infinity;
     for (const [x, y] of points) {
       const d = x * dir[0] + y * dir[1];
-      if (d >= maxDot - tolerance) {
-        const perpVal = x * perp[0] + y * perp[1];
-        const dist = Math.abs(perpVal - perpCenter);
-        if (dist < bestPerpDist) {
-          bestPerpDist = dist;
-          best = [x, y];
-        }
+      const perpVal = x * perp[0] + y * perp[1];
+      const edgeCost = (maxDot - d) / span; // 0 right at the true edge, grows further in
+      const centerCost = Math.abs(perpVal - perpCenter) / span;
+      const score = edgeCost + centerCost * 1.5; // weight centering a bit more than edge-hugging
+      if (score < bestScore) {
+        bestScore = score;
+        bestPerpVal = perpVal;
       }
     }
-    return best || [midX, midY];
+    return [maxDot * dir[0] + bestPerpVal * perp[0], maxDot * dir[1] + bestPerpVal * perp[1]];
   }
 
   const DIRS = {
@@ -637,7 +621,7 @@ export async function buildKeychainModel(THREE, p) {
         : DIRS.left
       : DIRS[preset] || DIRS.left;
 
-  const shapePoints = textClipperContours.flatMap(fromClipperPath);
+  const shapePoints = outerBoundaryPoints(textClipperContours.map(fromClipperPath));
   const [anchorX, anchorY] = CORNER_PRESETS.has(preset)
     ? findCornerAnchor(shapePoints, dir)
     : findCardinalAnchor(shapePoints, dir);

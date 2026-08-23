@@ -98,6 +98,21 @@ body {
 }
 .reset-btn:hover { border-color: #f87171; color: #f87171; }
 
+.surprise-btn {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 0;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.surprise-btn:hover { filter: brightness(1.08); }
+
 fieldset {
   border: 1px solid var(--panel-border);
   border-radius: 10px;
@@ -214,19 +229,6 @@ input[type="range"]::-moz-range-thumb {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.icon-btn-logo-img {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-.paint-letter-logo-img {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  background-color: #06231a;
-  -webkit-mask: url("assets/logo-icon.png") center / contain no-repeat;
-  mask: url("assets/logo-icon.png") center / contain no-repeat;
 }
 .icon-btn:hover {
   background: var(--accent-soft);
