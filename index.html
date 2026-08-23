@@ -243,30 +243,36 @@
 
     <fieldset>
       <legend>Keyring hole</legend>
-      <label>Hole diameter <span class="val" data-for="holeDiameter">30</span> (x0.1mm)
-        <input type="range" id="holeDiameter" min="20" max="150" value="30" />
+      <label class="paint-toggle-row">
+        <input type="checkbox" id="showKeyringToggle" checked />
+        Show keyring hole <span class="hint">(uncheck to remove it completely — no hole, no ring)</span>
       </label>
-      <label>Ring wall thickness <span class="val" data-for="ringThickness">5</span> (x0.1mm)
-        <input type="range" id="ringThickness" min="5" max="150" value="5" />
-      </label>
-      <label>Position preset <span class="hint">(auto picks a sensible default)</span></label>
-      <div class="keyring-preset-grid" id="keyringPresetGrid">
-        <button type="button" data-preset="top-left" title="Top Left">&#8598;</button>
-        <button type="button" data-preset="top" title="Top">&#8593;</button>
-        <button type="button" data-preset="top-right" title="Top Right">&#8599;</button>
-        <button type="button" data-preset="left" title="Left">&#8592;</button>
-        <button type="button" data-preset="auto" title="Auto" class="selected">&#9679;</button>
-        <button type="button" data-preset="right" title="Right">&#8594;</button>
-        <button type="button" data-preset="bottom-left" title="Bottom Left">&#8601;</button>
-        <button type="button" data-preset="bottom" title="Bottom">&#8595;</button>
-        <button type="button" data-preset="bottom-right" title="Bottom Right">&#8600;</button>
+      <div id="keyringSubControls">
+        <label>Hole diameter <span class="val" data-for="holeDiameter">30</span> (x0.1mm)
+          <input type="range" id="holeDiameter" min="20" max="150" value="30" />
+        </label>
+        <label>Ring wall thickness <span class="val" data-for="ringThickness">5</span> (x0.1mm)
+          <input type="range" id="ringThickness" min="5" max="150" value="5" />
+        </label>
+        <label>Position preset <span class="hint">(auto picks a sensible default)</span></label>
+        <div class="keyring-preset-grid" id="keyringPresetGrid">
+          <button type="button" data-preset="top-left" title="Top Left">&#8598;</button>
+          <button type="button" data-preset="top" title="Top">&#8593;</button>
+          <button type="button" data-preset="top-right" title="Top Right">&#8599;</button>
+          <button type="button" data-preset="left" title="Left">&#8592;</button>
+          <button type="button" data-preset="auto" title="Auto" class="selected">&#9679;</button>
+          <button type="button" data-preset="right" title="Right">&#8594;</button>
+          <button type="button" data-preset="bottom-left" title="Bottom Left">&#8601;</button>
+          <button type="button" data-preset="bottom" title="Bottom">&#8595;</button>
+          <button type="button" data-preset="bottom-right" title="Bottom Right">&#8600;</button>
+        </div>
+        <label>Offset X <span class="val" data-for="keyringOffsetX">0</span> mm
+          <input type="range" id="keyringOffsetX" min="-50" max="50" value="0" />
+        </label>
+        <label>Offset Y <span class="val" data-for="keyringOffsetY">0</span> mm
+          <input type="range" id="keyringOffsetY" min="-50" max="50" value="0" />
+        </label>
       </div>
-      <label>Offset X <span class="val" data-for="keyringOffsetX">0</span> mm
-        <input type="range" id="keyringOffsetX" min="-50" max="50" value="0" />
-      </label>
-      <label>Offset Y <span class="val" data-for="keyringOffsetY">0</span> mm
-        <input type="range" id="keyringOffsetY" min="-50" max="50" value="0" />
-      </label>
     </fieldset>
 
   </section>

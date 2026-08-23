@@ -632,8 +632,10 @@ export async function buildKeychainModel(THREE, p) {
   connectorX += p.keyringOffsetX || 0;
   connectorY += p.keyringOffsetY || 0;
 
-  const connectorPath = toClipperPath(circlePolygon(connectorX, connectorY, connectorR));
-  const holePath = toClipperPath(circlePolygon(connectorX, connectorY, holeR));
+  const showKeyring = p.showKeyring !== false; // default on
+  const connectorPath = showKeyring ? toClipperPath(circlePolygon(connectorX, connectorY, connectorR)) : null;
+  const holePath = showKeyring ? toClipperPath(circlePolygon(connectorX, connectorY, holeR)) : null;
+  const connectorPaths = connectorPath ? [connectorPath] : [];
 
   let plateOutline;
   if (iconClipperContours) {
@@ -653,18 +655,18 @@ export async function buildKeychainModel(THREE, p) {
     const iconIsAdjacent = distToBBox(connectorX, connectorY, iconBBoxOnly) <= distToBBox(connectorX, connectorY, textBBoxOnly);
     const textGroupPaths = iconIsAdjacent
       ? [...textOnlyContours, ...bridgeContours]
-      : [...textOnlyContours, ...bridgeContours, connectorPath];
-    const iconGroupPaths = iconIsAdjacent ? [...iconClipperContours, connectorPath] : [...iconClipperContours];
+      : [...textOnlyContours, ...bridgeContours, ...connectorPaths];
+    const iconGroupPaths = iconIsAdjacent ? [...iconClipperContours, ...connectorPaths] : [...iconClipperContours];
 
     const textPlate = clipperOffset(clipperUnion(textGroupPaths), outlineMargin);
     const iconPlate = clipperOffset(clipperUnion(iconGroupPaths), iconOutlineMargin);
     plateOutline = clipperUnion([...textPlate, ...iconPlate]);
   } else {
-    const unionedWithConnector = clipperUnion([...textClipperContours, ...bridgeContours, connectorPath]);
+    const unionedWithConnector = clipperUnion([...textClipperContours, ...bridgeContours, ...connectorPaths]);
     plateOutline = clipperOffset(unionedWithConnector, outlineMargin);
   }
 
-  const plateWithHole = clipperDifference(plateOutline, [holePath]);
+  const plateWithHole = holePath ? clipperDifference(plateOutline, [holePath]) : plateOutline;
 
   const plateShapes = pathsToShapes(THREE, plateWithHole);
 

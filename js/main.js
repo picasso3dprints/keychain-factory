@@ -47,6 +47,7 @@ const DEFAULT_STATE = {
   outlineMarginX10: 25,
   holeDiameterX10: 30,
   ringThicknessX10: 5,
+  showKeyring: true,
   keyringPreset: "auto",
   keyringOffsetX: 0,
   keyringOffsetY: 0,
@@ -193,6 +194,19 @@ bindNumber("keyringOffsetY", "keyringOffsetY", Number);
 bindNumber("soloIconSize", "soloIconSize", Number);
 bindNumber("iconOffsetX", "iconOffsetX", Number);
 bindNumber("iconOutlineMargin", "iconOutlineMarginX10", Number);
+
+// ---------------- show/hide the keyring entirely ----------------
+const showKeyringToggle = document.getElementById("showKeyringToggle");
+const keyringSubControls = document.getElementById("keyringSubControls");
+function updateKeyringVisibility() {
+  keyringSubControls.style.display = state.showKeyring ? "" : "none";
+}
+showKeyringToggle.addEventListener("change", () => {
+  state.showKeyring = showKeyringToggle.checked;
+  updateKeyringVisibility();
+  scheduleRegen();
+});
+updateKeyringVisibility();
 
 // ---------------- keyring position presets ----------------
 const keyringPresetGrid = document.getElementById("keyringPresetGrid");
@@ -618,6 +632,7 @@ async function regen() {
       outlineMarginX10: state.outlineMarginX10,
       holeDiameterX10: state.holeDiameterX10,
       ringThicknessX10: state.ringThicknessX10,
+      showKeyring: state.showKeyring,
       keyringPreset: state.keyringPreset,
       keyringOffsetX: state.keyringOffsetX,
       keyringOffsetY: state.keyringOffsetY,
@@ -820,6 +835,8 @@ resetDefaultsBtn.addEventListener("click", () => {
   refreshTextColorUI();
   setIconPositionUI();
   setKeyringPresetUI();
+  showKeyringToggle.checked = state.showKeyring;
+  updateKeyringVisibility();
   updateStyleUI();
   updateKeychainTypeVisibility();
   updateFontLockUI();
