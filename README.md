@@ -266,13 +266,13 @@ Worth a spot-check across a few dozen entries before launch.
 ## Free tier + paid unlock (Gumroad license key, two tiers)
 
 Keychain Factory works fully for free, forever, no sign-in and no
-Gumroad setup required to use it — it ships with **3 starter fonts**
-(Anton, Baloo 2 Bold, Bree Serif — always the first three in the font
-dropdown) and **5 starter icons** (Heart, Star, Paw, Anchor, Fire —
-always first in both icon pickers), and **export (STL/3MF) works with
-those for free**, no purchase needed.
+Gumroad setup required to use it — it ships with **50 free fonts**
+(the first 50 entries in `FONT_TABLE`, with Anton/Baloo 2 Bold/Bree
+Serif kept first among them) and **50 free icons** (the first 50 in
+`ICON_PALETTE`), and **export (STL/3MF) works with those for free**,
+no purchase needed.
 
-The other 297 fonts and 295 icons are shown but shaded dark and
+The other 250 fonts and 250 icons are shown but shaded dark and
 disabled — you can see them, you just can't select them without a
 license. A one-time purchase unlocks all of them, offered as two
 tiers: **Personal Use** and **Commercial Use** (the right to sell

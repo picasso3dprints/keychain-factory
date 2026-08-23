@@ -334,18 +334,16 @@ export function findDescriptor(friendlyName) {
   return row ? row[1] : FONT_TABLE[0][1];
 }
 
-// Available to everyone with no license — the rest of FONT_TABLE
-// requires a Personal or Commercial license key to select.
-export const FREE_FONT_NAMES = ["Anton", "Baloo 2 Bold", "Bree Serif"];
+// Available to everyone with no license — the first 50 fonts in
+// FONT_TABLE (Anton, Baloo 2 Bold, and Bree Serif stay first among
+// them for discoverability). The rest of FONT_TABLE requires a
+// Personal or Commercial license key to select.
+export const FREE_FONT_NAMES = FONT_TABLE.slice(0, 50).map(([name]) => name);
 
 // Monochrome, vector (NOT color-bitmap) emoji font from Google Fonts —
 // this is what makes it possible to run emoji through the exact same
 // opentype.js -> outline -> extrude pipeline as regular text.
 export const EMOJI_FONT_DESCRIPTOR = "Noto Emoji";
-
-// Available to everyone with no license — the rest of ICON_PALETTE
-// requires a Personal or Commercial license key to select.
-export const FREE_ICONS = ["❤️", "⭐", "⚡", "⚓", "🔥"];
 
 // 300 single-codepoint icons (a few include the U+FE0F variation selector,
 // which geometry.js strips before rendering — that stray character was the
@@ -387,3 +385,8 @@ export const ICON_PALETTE = [
   "🐾", "📦", "✏️", "📐", "✂️", "🔒", "🔨", "⚙️", "🧲", "🔗",
   "🧪", "🔬", "🔭", "💊", "🎈", "🎉", "🎀", "🎫", "🖼️", "🧶",
 ];
+
+// Available to everyone with no license — the first 50 icons in
+// ICON_PALETTE. The rest requires a Personal or Commercial license key
+// to select.
+export const FREE_ICONS = ICON_PALETTE.slice(0, 50);
