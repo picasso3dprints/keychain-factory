@@ -169,6 +169,21 @@ function clipperOffset(pathsArr, deltaMm) {
   return solution;
 }
 
+// Resolves self-intersecting contours into clean, valid polygons —
+// Clipper's own purpose-built tool for exactly this. Some fonts
+// (confirmed on Grenze Gotisch, likely others in a 300-font library we
+// can't all individually test) ship glyph outlines with overlapping or
+// self-crossing control points at the font-design level itself — a
+// different root cause from the variable-font weight-axis issue fixed
+// elsewhere (see SYNTHETIC_BOLD_BOOST), and one that isn't tied to any
+// particular font list, so it needs a universal safety net rather than
+// another per-font patch. Run once per character, right after its raw
+// outline is flattened, before anything else touches it.
+function simplifyPolygons(pathsArr) {
+  const C = window.ClipperLib;
+  return C.Clipper.SimplifyPolygons(pathsArr, C.PolyFillType.pftNonZero);
+}
+
 // Requesting a variable font's bold weight axis directly from Google
 // Fonts (family=X:wght@700) was producing corrupted, self-intersecting
 // glyph outlines — confirmed on Baloo 2, K2D, and Sora, most likely a
@@ -323,7 +338,7 @@ async function buildTextUnits(params) {
       const path = font.getPath(ch, xCursor, -baselineY, size);
       const contours = flattenOpentypePath(path).map((c) => c.map(([x, y]) => [x, -y]));
       if (contours.length) {
-        let clipperPaths = contours.map(toClipperPath);
+        let clipperPaths = simplifyPolygons(contours.map(toClipperPath));
         if (boldMm > 0) clipperPaths = clipperOffset(clipperPaths, boldMm);
         lineUnits.push({ key: `${i}-${ci}`, char: ch, contours: clipperPaths });
       }
