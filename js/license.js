@@ -19,12 +19,12 @@
 const TIERS = {
   personal: {
     productId: "vILRZ39wIQtoiuDzxDE4PQ==",
-    productUrl: "https://artistry65738.gumroad.com/l/uddbbq",
+    productUrl: "https://picasso3d.gumroad.com/l/uddbbq",
     label: "Personal Use",
   },
   commercial: {
     productId: "clvCbeRsWgCJ0-1rgobg3w==",
-    productUrl: "https://artistry65738.gumroad.com/l/qxobxy",
+    productUrl: "https://picasso3d.gumroad.com/l/qxobxy",
     label: "Commercial Use",
   },
 };
