@@ -513,6 +513,23 @@ export async function buildKeychainModel(THREE, p) {
 
   const textClipperContours = allUnits.flatMap((u) => u.contours);
 
+  // Separate point sets for the keyring anchor search: when an icon is
+  // attached, it's a physically disconnected piece from the text (there's
+  // a real gap between them), so searching for the ring's position across
+  // both combined can mix coordinates from two different points — one
+  // from the icon, one from the text — producing a position that isn't
+  // guaranteed to touch either one and lands the ring in the gap between
+  // them. Solo Icon Keychains have no separate text at all, so those just
+  // use the whole shape as one coherent set.
+  let textSidePoints = [];
+  let iconSidePoints = [];
+  if (p.keychainType === "icon") {
+    textSidePoints = outerBoundaryPoints(textClipperContours.map(fromClipperPath));
+  } else {
+    textSidePoints = outerBoundaryPoints([...textOnlyContours, ...bridgeContours].map(fromClipperPath));
+    iconSidePoints = iconClipperContours ? outerBoundaryPoints(iconClipperContours.map(fromClipperPath)) : [];
+  }
+
   // bbox of the final shape (text, text+icon, or solo icon) — drives
   // keyring placement
   const bbox = bboxFromClipperContours(textClipperContours, DEFAULT_BBOX);
@@ -621,7 +638,25 @@ export async function buildKeychainModel(THREE, p) {
         : DIRS.left
       : DIRS[preset] || DIRS.left;
 
-  const shapePoints = outerBoundaryPoints(textClipperContours.map(fromClipperPath));
+  const shapePoints = CORNER_PRESETS.has(preset)
+    ? [...textSidePoints, ...iconSidePoints] // corners always return one genuine point — safe to search combined
+    : (() => {
+        // Cardinal directions: only search whichever single piece (text
+        // or icon) actually contains the true edge in that direction —
+        // never both at once, or the edge and centering coordinates
+        // could end up from two disconnected pieces (see note above).
+        const extremeAlong = (points) => {
+          let max = -Infinity;
+          for (const [x, y] of points) {
+            const d = x * dir[0] + y * dir[1];
+            if (d > max) max = d;
+          }
+          return max;
+        };
+        const textExtreme = textSidePoints.length ? extremeAlong(textSidePoints) : -Infinity;
+        const iconExtreme = iconSidePoints.length ? extremeAlong(iconSidePoints) : -Infinity;
+        return iconExtreme > textExtreme ? iconSidePoints : textSidePoints;
+      })();
   const [anchorX, anchorY] = CORNER_PRESETS.has(preset)
     ? findCornerAnchor(shapePoints, dir)
     : findCardinalAnchor(shapePoints, dir);
