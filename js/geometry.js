@@ -169,16 +169,67 @@ function clipperOffset(pathsArr, deltaMm) {
   return solution;
 }
 
-// "Baloo 2 Bold" used to request Google's variable-font weight axis
-// directly (family=Baloo+2:wght@700), which produced corrupted,
-// self-intersecting glyph outlines for some characters — most likely
-// a limitation in how opentype.js handles variable font instancing,
-// not something fixable on our end. Workaround: fonts.js now requests
-// plain "Baloo 2" (a reliably clean static weight), and this adds a
-// synthetic bold boost using the same offset mechanism the Boldness
-// slider already uses everywhere else, scaled to that line's own text
-// size so it looks right at any size.
-const SYNTHETIC_BOLD_BOOST = { "Baloo 2": 0.02 }; // extra offset = lineSize * this fraction
+// Requesting a variable font's bold weight axis directly from Google
+// Fonts (family=X:wght@700) was producing corrupted, self-intersecting
+// glyph outlines — confirmed on Baloo 2, K2D, and Sora, most likely a
+// limitation in how opentype.js handles variable font instancing, not
+// something fixable on our end. Rather than patch fonts one at a time
+// as each is discovered broken, fonts.js now requests every "X Bold"
+// entry's plain default weight (reliably a clean static font) across
+// the board, and this adds a synthetic bold boost for every one of
+// them, using the same offset mechanism the Boldness slider already
+// uses elsewhere, scaled to that line's own text size so it looks
+// right at any size.
+const SYNTHETIC_BOLD_BOOST = {
+  "Baloo 2": 0.02,
+  "Comfortaa": 0.02,
+  "Cinzel Decorative": 0.02,
+  "Caveat": 0.02,
+  "Fredoka": 0.02,
+  "Quicksand": 0.02,
+  "Nunito": 0.02,
+  "Poppins": 0.02,
+  "Montserrat": 0.02,
+  "Raleway": 0.02,
+  "Karla": 0.02,
+  "Manrope": 0.02,
+  "Sora": 0.02,
+  "Outfit": 0.02,
+  "Plus Jakarta Sans": 0.02,
+  "Lexend": 0.02,
+  "Epilogue": 0.02,
+  "Red Hat Display": 0.02,
+  "Urbanist": 0.02,
+  "Jost": 0.02,
+  "DM Sans": 0.02,
+  "Cabin": 0.02,
+  "Josefin Sans": 0.02,
+  "Work Sans": 0.02,
+  "Big Shoulders Display": 0.02,
+  "Big Shoulders Text": 0.02,
+  "BioRhyme": 0.02,
+  "Gaegu": 0.02,
+  "IBM Plex Sans": 0.02,
+  "IBM Plex Mono": 0.02,
+  "IBM Plex Serif": 0.02,
+  "Inter Tight": 0.02,
+  "Red Hat Mono": 0.02,
+  "Athiti": 0.02,
+  "Krub": 0.02,
+  "Mitr": 0.02,
+  "Niramit": 0.02,
+  "Sarabun": 0.02,
+  "Taviraj": 0.02,
+  "Pridi": 0.02,
+  "K2D": 0.02,
+  "Maitree": 0.02,
+  "Trirong": 0.02,
+  "Bai Jamjuree": 0.02,
+  "Fahkwang": 0.02,
+  "Mali": 0.02,
+  "Thasadith": 0.02,
+  "Codystar": 0.02,
+}; // extra offset = lineSize * this fraction, keyed by plain family name
 
 function circlePolygon(cx, cy, r, segments = 96) {
   const pts = [];

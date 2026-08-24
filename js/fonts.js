@@ -3,9 +3,19 @@
 // Ported 1:1 from font_table in CustomNameKeychainGenerator_100Fonts.scad
 // ============================================================
 
-// [friendlyName, openscadDescriptor] — descriptor uses OpenSCAD's
-// "Family:style=Bold" syntax for the handful of fonts where the bold
-// variant is what we actually want.
+// [friendlyName, descriptor] — descriptor is always a plain Google Fonts
+// family name now, never a weight-axis request like "Family:style=Bold".
+// Every "X Bold" entry here fetches the family's default weight and gets
+// its bold look from a synthetic offset instead (see SYNTHETIC_BOLD_BOOST
+// in geometry.js) — requesting a variable font's bold weight axis
+// directly was producing corrupted, self-intersecting (non-manifold)
+// glyph outlines for an unpredictable subset of fonts (confirmed on
+// Baloo 2, K2D, and Sora, and there was no reliable way to tell which of
+// the other ~44 fonts using the same pattern were also affected without
+// testing each one individually), most likely an opentype.js limitation
+// with variable font instancing rather than anything fixable here. This
+// sidesteps the whole risk category at once rather than patching fonts
+// one at a time as they're discovered broken.
 export const FONT_TABLE = [
   ["Anton", "Anton"],
   ["Baloo 2 Bold", "Baloo 2"],
@@ -15,11 +25,11 @@ export const FONT_TABLE = [
   ["Bungee", "Bungee"],
   ["Righteous", "Righteous"],
   ["Bangers", "Bangers"],
-  ["Comfortaa Bold", "Comfortaa:style=Bold"],
+  ["Comfortaa Bold", "Comfortaa"],
   ["Poetsen One", "Poetsen One"],
-  ["Cinzel Decorative Bold", "Cinzel Decorative:style=Bold"],
+  ["Cinzel Decorative Bold", "Cinzel Decorative"],
   ["Damion", "Damion"],
-  ["Caveat Bold", "Caveat:style=Bold"],
+  ["Caveat Bold", "Caveat"],
   ["Press Start 2P", "Press Start 2P"],
   ["Alfa Slab One", "Alfa Slab One"],
   ["Bagel Fat One", "Bagel Fat One"],
@@ -109,29 +119,31 @@ export const FONT_TABLE = [
   ["Oleo Script", "Oleo Script"],
 
   // ---- +200 more, added later: bold/blocky/rounded/geometric faces
-  // chosen for print-friendly thick strokes over fine hairlines.
-  // ":style=Bold" is used on normal-weight text families so the
-  // heavier, more printable weight renders instead of the thin default.
-  ["Fredoka Bold", "Fredoka:style=Bold"],
-  ["Quicksand Bold", "Quicksand:style=Bold"],
-  ["Nunito Bold", "Nunito:style=Bold"],
-  ["Poppins Bold", "Poppins:style=Bold"],
-  ["Montserrat Bold", "Montserrat:style=Bold"],
-  ["Raleway Bold", "Raleway:style=Bold"],
-  ["Karla Bold", "Karla:style=Bold"],
-  ["Manrope Bold", "Manrope:style=Bold"],
-  ["Sora Bold", "Sora:style=Bold"],
-  ["Outfit Bold", "Outfit:style=Bold"],
-  ["Plus Jakarta Sans Bold", "Plus Jakarta Sans:style=Bold"],
-  ["Lexend Bold", "Lexend:style=Bold"],
-  ["Epilogue Bold", "Epilogue:style=Bold"],
-  ["Red Hat Display Bold", "Red Hat Display:style=Bold"],
-  ["Urbanist Bold", "Urbanist:style=Bold"],
-  ["Jost Bold", "Jost:style=Bold"],
-  ["DM Sans Bold", "DM Sans:style=Bold"],
-  ["Cabin Bold", "Cabin:style=Bold"],
-  ["Josefin Sans Bold", "Josefin Sans:style=Bold"],
-  ["Work Sans Bold", "Work Sans:style=Bold"],
+  // chosen for print-friendly thick strokes over fine hairlines. These
+  // fetch each family's plain default weight and get their bold look
+  // from a synthetic offset (SYNTHETIC_BOLD_BOOST in geometry.js) rather
+  // than requesting the family's bold weight axis directly — see the
+  // note at the top of FONT_TABLE for why.
+  ["Fredoka Bold", "Fredoka"],
+  ["Quicksand Bold", "Quicksand"],
+  ["Nunito Bold", "Nunito"],
+  ["Poppins Bold", "Poppins"],
+  ["Montserrat Bold", "Montserrat"],
+  ["Raleway Bold", "Raleway"],
+  ["Karla Bold", "Karla"],
+  ["Manrope Bold", "Manrope"],
+  ["Sora Bold", "Sora"],
+  ["Outfit Bold", "Outfit"],
+  ["Plus Jakarta Sans Bold", "Plus Jakarta Sans"],
+  ["Lexend Bold", "Lexend"],
+  ["Epilogue Bold", "Epilogue"],
+  ["Red Hat Display Bold", "Red Hat Display"],
+  ["Urbanist Bold", "Urbanist"],
+  ["Jost Bold", "Jost"],
+  ["DM Sans Bold", "DM Sans"],
+  ["Cabin Bold", "Cabin"],
+  ["Josefin Sans Bold", "Josefin Sans"],
+  ["Work Sans Bold", "Work Sans"],
   ["Exo 2", "Exo 2"],
   ["Rajdhani", "Rajdhani"],
   ["Play", "Play"],
@@ -245,11 +257,11 @@ export const FONT_TABLE = [
   ["Tulpen One", "Tulpen One"],
   ["Bahiana", "Bahiana"],
   ["Bigshot One", "Bigshot One"],
-  ["Big Shoulders Display Bold", "Big Shoulders Display:style=Bold"],
-  ["Big Shoulders Text Bold", "Big Shoulders Text:style=Bold"],
+  ["Big Shoulders Display Bold", "Big Shoulders Display"],
+  ["Big Shoulders Text Bold", "Big Shoulders Text"],
   ["Big Shoulders Stencil Display", "Big Shoulders Stencil Display"],
   ["Big Shoulders Stencil Text", "Big Shoulders Stencil Text"],
-  ["BioRhyme Bold", "BioRhyme:style=Bold"],
+  ["BioRhyme Bold", "BioRhyme"],
   ["BioRhyme Expanded", "BioRhyme Expanded"],
   ["Passion One", "Passion One"],
   ["Fjalla One", "Fjalla One"],
@@ -270,7 +282,7 @@ export const FONT_TABLE = [
   ["Jua", "Jua"],
   ["Gugi", "Gugi"],
   ["Stylish", "Stylish"],
-  ["Gaegu Bold", "Gaegu:style=Bold"],
+  ["Gaegu Bold", "Gaegu"],
   ["Gasoek One", "Gasoek One"],
   ["Kirang Haerang", "Kirang Haerang"],
   ["Single Day", "Single Day"],
@@ -279,29 +291,29 @@ export const FONT_TABLE = [
   ["Yeon Sung", "Yeon Sung"],
   ["Dokdo", "Dokdo"],
   ["Song Myung", "Song Myung"],
-  ["IBM Plex Sans Bold", "IBM Plex Sans:style=Bold"],
-  ["IBM Plex Mono Bold", "IBM Plex Mono:style=Bold"],
-  ["IBM Plex Serif Bold", "IBM Plex Serif:style=Bold"],
-  ["Inter Tight Bold", "Inter Tight:style=Bold"],
-  ["Red Hat Mono Bold", "Red Hat Mono:style=Bold"],
-  ["Athiti Bold", "Athiti:style=Bold"],
-  ["Krub Bold", "Krub:style=Bold"],
-  ["Mitr Bold", "Mitr:style=Bold"],
-  ["Niramit Bold", "Niramit:style=Bold"],
-  ["Sarabun Bold", "Sarabun:style=Bold"],
-  ["Taviraj Bold", "Taviraj:style=Bold"],
-  ["Pridi Bold", "Pridi:style=Bold"],
-  ["K2D Bold", "K2D:style=Bold"],
-  ["Maitree Bold", "Maitree:style=Bold"],
-  ["Trirong Bold", "Trirong:style=Bold"],
-  ["Bai Jamjuree Bold", "Bai Jamjuree:style=Bold"],
-  ["Fahkwang Bold", "Fahkwang:style=Bold"],
+  ["IBM Plex Sans Bold", "IBM Plex Sans"],
+  ["IBM Plex Mono Bold", "IBM Plex Mono"],
+  ["IBM Plex Serif Bold", "IBM Plex Serif"],
+  ["Inter Tight Bold", "Inter Tight"],
+  ["Red Hat Mono Bold", "Red Hat Mono"],
+  ["Athiti Bold", "Athiti"],
+  ["Krub Bold", "Krub"],
+  ["Mitr Bold", "Mitr"],
+  ["Niramit Bold", "Niramit"],
+  ["Sarabun Bold", "Sarabun"],
+  ["Taviraj Bold", "Taviraj"],
+  ["Pridi Bold", "Pridi"],
+  ["K2D Bold", "K2D"],
+  ["Maitree Bold", "Maitree"],
+  ["Trirong Bold", "Trirong"],
+  ["Bai Jamjuree Bold", "Bai Jamjuree"],
+  ["Fahkwang Bold", "Fahkwang"],
   ["Itim", "Itim"],
-  ["Mali Bold", "Mali:style=Bold"],
+  ["Mali Bold", "Mali"],
   ["Sriracha", "Sriracha"],
   ["Srisakdi", "Srisakdi"],
-  ["Thasadith Bold", "Thasadith:style=Bold"],
-  ["Codystar Bold", "Codystar:style=Bold"],
+  ["Thasadith Bold", "Thasadith"],
+  ["Codystar Bold", "Codystar"],
   ["Diplomata", "Diplomata"],
   ["Grenze Gotisch", "Grenze Gotisch"],
   ["Hanalei Fill", "Hanalei Fill"],
@@ -318,15 +330,21 @@ export const FONT_TABLE = [
 // characters we need. Passing `text=` makes Google return a single,
 // small, already-subsetted @font-face (one file, no unicode-range
 // juggling) which keeps this simple AND fast.
+//
+// Deliberately never requests a weight axis (no "family:wght@700" — see
+// the note at the top of FONT_TABLE for why): every descriptor here is
+// always a plain family name, and this only ever fetches a family's
+// default weight. Simplified to match on purpose, not just because
+// nothing currently needs the old branch — keeping that capability
+// around, even unused, would let the exact same bug get reintroduced
+// later by anyone adding a new font with the old "Family:style=Bold"
+// pattern without realizing why it's now avoided.
 export function googleFontsCssUrl(descriptor, text) {
-  const [familyRaw, styleParam] = descriptor.split(":");
-  const family = encodeURIComponent(familyRaw.trim()).replace(/%20/g, "+");
-  const wantsBold = !!styleParam && styleParam.includes("style=Bold");
-  const familyParam = wantsBold ? `${family}:wght@700` : family;
+  const family = encodeURIComponent(descriptor.trim()).replace(/%20/g, "+");
   const chars = encodeURIComponent(
     Array.from(new Set(Array.from(text || "TEXT"))).join("")
   );
-  return `https://fonts.googleapis.com/css2?family=${familyParam}&text=${chars}&display=swap`;
+  return `https://fonts.googleapis.com/css2?family=${family}&text=${chars}&display=swap`;
 }
 
 export function findDescriptor(friendlyName) {
