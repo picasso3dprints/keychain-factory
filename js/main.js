@@ -372,10 +372,42 @@ function renderPaintLetterList() {
 }
 
 paintModeToggle.addEventListener("change", () => {
+  const unlocked = window.entitlement && window.entitlement.active;
+  if (paintModeToggle.checked && !unlocked) {
+    paintModeToggle.checked = false;
+    if (typeof window.openLicenseModal === "function") window.openLicenseModal();
+    return;
+  }
   state.paintMode = paintModeToggle.checked;
   paintLetterList.classList.toggle("hidden", !state.paintMode);
   if (state.paintMode) renderPaintLetterList();
 });
+
+// keep the toggle + hint in sync with license status — same pattern as
+// updateIconLockUI: if Paint Mode is somehow on when the license goes
+// away, force it back off rather than leaving a paid feature enabled
+const paintModeLockHint = document.getElementById("paintModeLockHint");
+function updatePaintModeLockUI() {
+  const unlocked = window.entitlement && window.entitlement.active;
+  paintModeLockHint.style.display = unlocked ? "none" : "";
+  if (!unlocked && state.paintMode) {
+    paintModeToggle.checked = false;
+    state.paintMode = false;
+    paintLetterList.classList.add("hidden");
+  }
+  // Paint Mode being locked has to mean the per-letter colors actually
+  // stop applying, not just that the panel is hidden — otherwise colors
+  // painted during a since-removed license would still silently show up
+  // in the exported model.
+  if (!unlocked && Object.keys(state.letterColors).length) {
+    state.letterColors = {};
+  }
+}
+window.addEventListener("entitlement-changed", () => {
+  updatePaintModeLockUI();
+  scheduleRegen();
+});
+updatePaintModeLockUI();
 
 // ---------------- style select: raised/engraved (Paint Mode only applies to raised) ----------------
 const styleSelect = document.getElementById("style");
