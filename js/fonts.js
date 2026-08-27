@@ -356,7 +356,13 @@ export function findDescriptor(friendlyName) {
 // FONT_TABLE (Anton, Baloo 2 Bold, and Bree Serif stay first among
 // them for discoverability). The rest of FONT_TABLE requires a
 // Personal or Commercial license key to select.
-export const FREE_FONT_NAMES = FONT_TABLE.slice(0, 50).map(([name]) => name);
+// Everything is free now — Personal License was removed once every font
+// and icon (and Paint Mode) became free for everyone. Only a Commercial
+// License (the right to sell what you print) is still a paid tier. Kept
+// as a derived list (not just deleted) so main.js's lock-checking logic
+// doesn't need to change at all — it naturally treats everything as
+// unlocked when this list contains every font.
+export const FREE_FONT_NAMES = FONT_TABLE.map(([name]) => name);
 
 // Monochrome, vector (NOT color-bitmap) emoji font from Google Fonts —
 // this is what makes it possible to run emoji through the exact same
@@ -407,4 +413,6 @@ export const ICON_PALETTE = [
 // Available to everyone with no license — the first 50 icons in
 // ICON_PALETTE. The rest requires a Personal or Commercial license key
 // to select.
-export const FREE_ICONS = ICON_PALETTE.slice(0, 50);
+// Same as FREE_FONT_NAMES above — every icon is free now that only a
+// Commercial License remains as a paid tier.
+export const FREE_ICONS = ICON_PALETTE;

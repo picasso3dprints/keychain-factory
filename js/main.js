@@ -80,18 +80,19 @@ for (const select of lineFontSelects) {
 lineFontSelects.forEach((select, i) => (select.value = state.lineFonts[i]));
 
 const fontLockHint = document.getElementById("fontLockHint");
+fontLockHint.style.display = "none"; // every font is free now — nothing left to unlock here
 
 function updateFontLockUI() {
-  const unlocked = window.entitlement && window.entitlement.active;
+  // No-op now that FREE_FONT_NAMES includes every font — kept (rather
+  // than deleted outright) so nothing breaks if entitlement-changed
+  // still fires, and to guarantee no stray "🔒 " prefix lingers on any
+  // option from before this became free.
   for (const select of lineFontSelects) {
     for (const opt of select.options) {
-      const isFree = FREE_FONT_NAMES.includes(opt.value);
-      const showLocked = !isFree && !unlocked;
-      opt.disabled = showLocked;
-      opt.textContent = showLocked ? `\uD83D\uDD12 ${opt.value}` : opt.value;
+      opt.disabled = false;
+      opt.textContent = opt.value;
     }
   }
-  fontLockHint.style.display = unlocked ? "none" : "";
 }
 window.addEventListener("entitlement-changed", updateFontLockUI);
 updateFontLockUI();
@@ -372,42 +373,15 @@ function renderPaintLetterList() {
 }
 
 paintModeToggle.addEventListener("change", () => {
-  const unlocked = window.entitlement && window.entitlement.active;
-  if (paintModeToggle.checked && !unlocked) {
-    paintModeToggle.checked = false;
-    if (typeof window.openLicenseModal === "function") window.openLicenseModal();
-    return;
-  }
   state.paintMode = paintModeToggle.checked;
   paintLetterList.classList.toggle("hidden", !state.paintMode);
   if (state.paintMode) renderPaintLetterList();
 });
 
-// keep the toggle + hint in sync with license status — same pattern as
-// updateIconLockUI: if Paint Mode is somehow on when the license goes
-// away, force it back off rather than leaving a paid feature enabled
+// Paint Mode is free now, same as every font and icon — nothing left to
+// lock here. Only Commercial License (selling rights) remains paid.
 const paintModeLockHint = document.getElementById("paintModeLockHint");
-function updatePaintModeLockUI() {
-  const unlocked = window.entitlement && window.entitlement.active;
-  paintModeLockHint.style.display = unlocked ? "none" : "";
-  if (!unlocked && state.paintMode) {
-    paintModeToggle.checked = false;
-    state.paintMode = false;
-    paintLetterList.classList.add("hidden");
-  }
-  // Paint Mode being locked has to mean the per-letter colors actually
-  // stop applying, not just that the panel is hidden — otherwise colors
-  // painted during a since-removed license would still silently show up
-  // in the exported model.
-  if (!unlocked && Object.keys(state.letterColors).length) {
-    state.letterColors = {};
-  }
-}
-window.addEventListener("entitlement-changed", () => {
-  updatePaintModeLockUI();
-  scheduleRegen();
-});
-updatePaintModeLockUI();
+paintModeLockHint.style.display = "none";
 
 // ---------------- style select: raised/engraved (Paint Mode only applies to raised) ----------------
 const styleSelect = document.getElementById("style");
@@ -514,38 +488,21 @@ for (const icon of ICON_PALETTE) {
 }
 setupCollapsibleGrid(iconPicker, document.getElementById("iconPickerToggle"), 3);
 
-// keep the "locked" visual + selections in sync with license status
+// every icon is free now — nothing left to lock/unlock here
 const iconLockHint = document.getElementById("iconLockHint");
 const soloIconLockHint = document.getElementById("soloIconLockHint");
+iconLockHint.style.display = "none";
+soloIconLockHint.style.display = "none";
+
 function updateIconLockUI() {
-  const unlocked = window.entitlement && window.entitlement.active;
-  for (const [icon, btn] of soloIconButtons) {
-    btn.classList.toggle("locked", !unlocked && !FREE_ICONS.includes(icon));
-  }
-  for (const [icon, btn] of iconButtons) {
-    btn.classList.toggle("locked", !unlocked && !FREE_ICONS.includes(icon));
-  }
-  iconLockHint.style.display = unlocked ? "none" : "";
-  soloIconLockHint.style.display = unlocked ? "none" : "";
-  if (!unlocked) {
-    if (!FREE_ICONS.includes(state.soloIconChar)) {
-      const prevBtn = soloIconButtons.get(state.soloIconChar);
-      if (prevBtn) prevBtn.classList.remove("selected");
-      state.soloIconChar = FREE_ICONS[0];
-      const newBtn = soloIconButtons.get(FREE_ICONS[0]);
-      if (newBtn) newBtn.classList.add("selected");
-    }
-    if (state.iconChar && !FREE_ICONS.includes(state.iconChar)) {
-      const prevBtn = iconButtons.get(state.iconChar);
-      if (prevBtn) prevBtn.classList.remove("selected");
-      state.iconChar = null;
-    }
-  }
+  // No-op now that FREE_ICONS includes every icon — kept (rather than
+  // deleted outright) so nothing breaks if entitlement-changed still
+  // fires, and to guarantee no stray "locked" styling lingers from
+  // before this became free.
+  for (const [, btn] of soloIconButtons) btn.classList.remove("locked");
+  for (const [, btn] of iconButtons) btn.classList.remove("locked");
 }
-window.addEventListener("entitlement-changed", () => {
-  updateIconLockUI();
-  scheduleRegen();
-});
+window.addEventListener("entitlement-changed", updateIconLockUI);
 updateIconLockUI();
 
 iconPosButtons.forEach((btn) => {
@@ -893,13 +850,13 @@ resetDefaultsBtn.addEventListener("click", () => {
 // parameters like size, thickness, or keyring settings ----------------
 const surpriseBtn = document.getElementById("surpriseBtn");
 surpriseBtn.addEventListener("click", () => {
-  const unlocked = window.entitlement && window.entitlement.active;
-  const fontPool = unlocked ? FONT_TABLE.map(([name]) => name) : FREE_FONT_NAMES;
-  const iconPool = unlocked ? ICON_PALETTE : FREE_ICONS;
+  // Every font and icon is free now, so there's no unlocked/free-tier
+  // pool distinction to make here anymore — always draw from the full
+  // list.
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
   // per-line fonts
-  state.lineFonts = state.lineFonts.map(() => pick(fontPool));
+  state.lineFonts = state.lineFonts.map(() => pick(FONT_TABLE.map(([name]) => name)));
   lineFontSelects.forEach((select, i) => (select.value = state.lineFonts[i]));
 
   // plate + text colors
@@ -911,7 +868,7 @@ surpriseBtn.addEventListener("click", () => {
   // attached icon (Text Keychain): 50/50 whether one shows up at all
   for (const btn of iconButtons.values()) btn.classList.remove("selected");
   if (Math.random() < 0.5) {
-    const icon = pick(iconPool);
+    const icon = pick(ICON_PALETTE);
     state.iconChar = icon;
     const btn = iconButtons.get(icon);
     if (btn) btn.classList.add("selected");
@@ -923,7 +880,7 @@ surpriseBtn.addEventListener("click", () => {
 
   // solo icon (Icon Keychain) — randomized too, regardless of which
   // type is currently active, same as Reset to Defaults does
-  const soloIcon = pick(iconPool);
+  const soloIcon = pick(ICON_PALETTE);
   state.soloIconChar = soloIcon;
   for (const [icon, btn] of soloIconButtons) btn.classList.toggle("selected", icon === soloIcon);
 

@@ -81,8 +81,8 @@
       </div>
     </div>
     <div class="account-widget" id="accountWidget">
-      <span id="accountStatus">Free tier</span>
-      <button type="button" id="accountActionBtn" title="Export already works free with the starter fonts & icons — this unlocks the rest">Unlock all fonts &amp; icons</button>
+      <span id="accountStatus">Personal use (free)</span>
+      <button type="button" id="accountActionBtn" title="Every font, icon, and Paint Mode is free — this is only for the right to sell what you print">Get Commercial License</button>
     </div>
     <div class="export-widget" id="exportWidget">
       <button type="button" id="exportBtn" disabled>Export</button>
@@ -115,23 +115,18 @@
   <div class="modal-backdrop" id="modalBackdrop"></div>
   <div class="gate-card modal-card">
     <button type="button" class="modal-close" id="modalClose">&times;</button>
-    <h2 id="modalHeading">Unlock all fonts &amp; icons</h2>
+    <h2 id="modalHeading">Get a Commercial License</h2>
     <p class="gate-status">
-      Keychain Factory is free forever with 50 starter fonts and 50
-      starter icons — export included, no purchase needed. A one-time
-      purchase unlocks the other 250 fonts and 250 icons, plus Paint
-      Mode for coloring each letter and icon individually. Pick the
-      license that matches how you'll use what you print.
+      Keychain Factory is free forever — all 300 fonts, all 300 icons,
+      and Paint Mode for coloring each letter and icon individually,
+      no purchase needed. The only thing that's paid is the right to
+      <strong>sell</strong> physical items you 3D print with this
+      tool. If that's what you want to do, a Commercial License covers it.
     </p>
 
     <p class="gate-status hidden" id="currentLicenseStatus"></p>
 
     <div class="license-tiers">
-      <div class="license-tier-card">
-        <h3>Personal Use</h3>
-        <p>For keychains you keep, gift, or give away — not for resale.</p>
-        <a id="buyPersonalLink" href="#" target="_blank" rel="noopener" class="buy-link">Buy Personal License</a>
-      </div>
       <div class="license-tier-card">
         <h3>Commercial Use</h3>
         <p>Includes the right to sell items you 3D print with this tool.</p>
@@ -147,7 +142,7 @@
       <button type="submit" id="licenseSubmitBtn">Unlock</button>
     </form>
 
-    <button type="button" id="removeLicenseBtn" class="remove-license-btn hidden">Remove license &amp; return to free tier</button>
+    <button type="button" id="removeLicenseBtn" class="remove-license-btn hidden">Remove license &amp; return to personal use</button>
   </div>
 </div>
 
@@ -178,7 +173,7 @@
       <label class="sub-label">Size <span class="val" data-for="line2Size">17</span> mm
         <input type="range" id="line2Size" min="4" max="50" step="0.5" value="17" />
       </label>
-      <p class="lock-hint" id="fontLockHint">🔒 250 more fonts unlock with a license</p>
+      <p class="lock-hint" id="fontLockHint">All 300 fonts are free — no license needed</p>
 
       <label>Line spacing <span class="val" data-for="lineSpacing">100</span>%
         <input type="range" id="lineSpacing" min="100" max="250" value="100" />
@@ -191,7 +186,7 @@
       <label>Icon <span class="hint">(optional, one per keychain)</span></label>
       <div class="icon-picker" id="iconPicker"></div>
       <button type="button" class="icon-toggle-btn" id="iconPickerToggle">Show More ▾</button>
-      <p class="lock-hint" id="iconLockHint">🔒 250 more icons unlock with a license</p>
+      <p class="lock-hint" id="iconLockHint">All 300 icons are free — no license needed</p>
       <div class="icon-position-row" id="iconPositionRow">
         <span class="icon-position-label">Position</span>
         <button type="button" data-pos="left">Left of text</button>
@@ -210,7 +205,7 @@
       <label>Choose an icon <span class="hint">(required)</span></label>
       <div class="icon-picker" id="soloIconPicker"></div>
       <button type="button" class="icon-toggle-btn" id="soloIconPickerToggle">Show More ▾</button>
-      <p class="lock-hint" id="soloIconLockHint">🔒 250 more icons unlock with a license</p>
+      <p class="lock-hint" id="soloIconLockHint">All 300 icons are free — no license needed</p>
       <label>Icon size <span class="val" data-for="soloIconSize">30</span> mm
         <input type="range" id="soloIconSize" min="10" max="60" value="30" />
       </label>
@@ -247,7 +242,7 @@
         <input type="checkbox" id="paintModeToggle" />
         Color each letter/icon individually
       </label>
-      <p class="lock-hint" id="paintModeLockHint">🔒 Requires a Personal or Commercial license</p>
+      <p class="lock-hint" id="paintModeLockHint">Free for everyone — no license needed</p>
       <div class="paint-letter-list hidden" id="paintLetterList"></div>
     </fieldset>
 
